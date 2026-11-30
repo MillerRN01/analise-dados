@@ -85,3 +85,7 @@ path: E:\Projetos\3 - Analise de Dados\README.md
 - API key opcional via header X-API-Key (API_KEY).
 - Validacao de entrada com Pydantic.
 - .gitignore exclui .env, venv, referencias e bancos locais.
+
+## Links
+- Repositorio: https://github.com/MillerRN01/analise-dados
+- GitHub Pages: https://millerrn01.github.io/analise-dados/
