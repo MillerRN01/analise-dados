@@ -1,47 +1,69 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="dark">
 <head>
   <meta charset="UTF-8">
-  <title>Analise de Dados</title>
-  <style>
-    body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
-    section { background: #fff; padding: 15px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,.1); }
-    input, button { padding: 8px; margin: 4px; }
-    button { background: #28a745; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
-    pre { background: #eee; padding: 10px; overflow: auto; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analise de Dados - Portfolio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-<body>
-  <h1>Analise de Dados - Portfolio</h1>
-  <section>
-    <h2>Configuracao da API</h2>
-    <label>URL da API: <input id="apiUrl" value="http://localhost:8002" size="40"></label>
-  </section>
-  <section>
-    <h2>Upload de Dataset</h2>
-    <input type="file" id="file">
-    <button onclick="upload()">Enviar</button>
-    <pre id="uploadResult"></pre>
-  </section>
-  <section>
-    <h2>Perfil do Dataset</h2>
-    <input id="did" placeholder="ID do dataset">
-    <button onclick="profile()">Carregar perfil</button>
-    <pre id="profile"></pre>
-  </section>
+<body class="bg-gray-900 text-gray-100 min-h-screen">
+  <nav class="bg-gray-800 border-b border-gray-700 px-6 py-4 flex items-center justify-between">
+    <h1 class="text-xl font-bold text-emerald-400"><i class="fa-solid fa-chart-line mr-2"></i>Analise de Dados</h1>
+    <input id="apiUrl" value="http://localhost:8002" class="bg-gray-700 text-sm px-3 py-2 rounded w-64" placeholder="URL da API">
+  </nav>
+  <main class="p-6 space-y-6">
+    <section class="bg-gray-800 rounded-xl p-5 border border-gray-700">
+      <h2 class="text-lg font-semibold mb-4 text-emerald-400">Upload de Dataset</h2>
+      <div class="flex gap-3 items-center flex-wrap">
+        <input type="file" id="file" class="text-sm">
+        <button onclick="upload()" class="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded font-semibold">Enviar</button>
+        <span id="uploadMsg" class="text-sm text-gray-400"></span>
+      </div>
+    </section>
+
+    <section class="bg-gray-800 rounded-xl p-5 border border-gray-700">
+      <h2 class="text-lg font-semibold mb-4 text-emerald-400">Datasets carregados</h2>
+      <div id="lista" class="space-y-2"></div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-gray-800 rounded-xl p-5 border border-gray-700">
+        <h2 class="text-lg font-semibold mb-4 text-emerald-400">Perfil</h2>
+        <div class="flex gap-2 mb-3">
+          <input id="did" placeholder="ID" class="bg-gray-700 px-3 py-2 rounded w-24">
+          <button onclick="profile()" class="bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded">Carregar</button>
+        </div>
+        <pre id="profile" class="bg-gray-900 p-3 rounded text-xs overflow-auto max-h-96"></pre>
+      </div>
+      <div class="bg-gray-800 rounded-xl p-5 border border-gray-700">
+        <h2 class="text-lg font-semibold mb-4 text-emerald-400">Correlacao</h2>
+        <div class="flex gap-2 mb-3">
+          <input id="did2" placeholder="ID" class="bg-gray-700 px-3 py-2 rounded w-24">
+          <button onclick="corr()" class="bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded">Calcular</button>
+        </div>
+        <pre id="corr" class="bg-gray-900 p-3 rounded text-xs overflow-auto max-h-96"></pre>
+      </div>
+    </section>
+  </main>
   <script>
     function base(){ return document.getElementById("apiUrl").value.replace(/\/$/,""); }
+    async function api(path, opts={}){ const r=await fetch(base()+path, opts); if(!r.ok) throw new Error(await r.text()); return r.json(); }
     async function upload(){
-      const f = document.getElementById("file").files[0];
-      const fd = new FormData(); fd.append("file", f);
-      const r = await fetch(base()+"/datasets/upload", {method:"POST", body:fd});
-      document.getElementById("uploadResult").textContent = JSON.stringify(await r.json(), null, 2);
+      const f=document.getElementById("file").files[0];
+      const fd=new FormData(); fd.append("file",f);
+      try { const d=await api("/datasets/upload",{method:"POST",body:fd}); document.getElementById("uploadMsg").textContent="Enviado: ID "+d.id; listar(); }
+      catch(e){ document.getElementById("uploadMsg").textContent=e.message; }
     }
-    async function profile(){
-      const id = document.getElementById("did").value;
-      const r = await fetch(base()+"/datasets/"+id+"/profile");
-      document.getElementById("profile").textContent = JSON.stringify(await r.json(), null, 2);
+    async function listar(){
+      try {
+        const data=await api("/datasets/");
+        document.getElementById("lista").innerHTML = data.map(d=>`<div class="bg-gray-900 p-3 rounded flex justify-between"><span>ID ${d.id} - ${d.name}</span><span class="text-gray-400">${d.shape[0]}x${d.shape[1]}</span></div>`).join("") || "<p class='text-gray-400'>Nenhum dataset</p>";
+      } catch(e){ document.getElementById("lista").innerHTML="<p class='text-red-400'>"+e.message+"</p>"; }
     }
+    async function profile(){ const id=document.getElementById("did").value; try { document.getElementById("profile").textContent=JSON.stringify(await api("/datasets/"+id+"/profile"),null,2); } catch(e){ document.getElementById("profile").textContent=e.message; } }
+    async function corr(){ const id=document.getElementById("did2").value; try { document.getElementById("corr").textContent=JSON.stringify(await api("/datasets/"+id+"/correlation"),null,2); } catch(e){ document.getElementById("corr").textContent=e.message; } }
+    listar();
   </script>
 </body>
 </html>

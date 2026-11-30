@@ -1,91 +1,74 @@
-# 3 - Analise de Dados
+# Analise de Dados
 
-Plataforma de analise de dados com EDA automatica, visualizacoes, modelos de ML e relatorios, exposta via API e MCP.
+[![Python](https://img.shields.io/badge/Python-3.12+-blue?logo=python)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi)](https://fastapi.tiangolo.com/)
+[![Tests](https://img.shields.io/badge/tests-3%20passing-brightgreen)](#testes)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-online-blue)](https://millerrn01.github.io/analise-dados/)
 
-## Objetivo de aprendizagem
-Construir uma plataforma profissional de analise de dados em Python, com EDA automatizada, visualizacoes interativas, modelagem preditiva e exposicao via MCP para agentes.
+Plataforma de **análise de dados** com upload de datasets, perfil estatístico, correlação e servidor MCP para agentes de IA.
 
-## Stack principal
-- Python 3.12+
-- FastAPI (API)
-- Pandas / NumPy / SciPy (analise)
-- Statsmodels (testes estatisticos)
-- Scikit-learn (ML)
-- Matplotlib / Seaborn / Plotly (graficos)
-- DuckDB (consultas SQL multi-fonte)
-- Streamlit (dashboard)
-- ChromaDB (RAG de documentos)
-- MCP (Model Context Protocol) para agentes
-- Uvicorn
+## Funcionalidades
+- Upload de CSV/Excel
+- Perfil de dataset (shape, dtypes, nulls, amostra)
+- Estatísticas descritivas
+- Matriz de correlação
+- Servidor MCP (FastMCP) para agentes
+- Frontend responsivo (Tailwind) no GitHub Pages
 
-## Agentes e MCPs recomendados (open source)
-- devantage/mcp-pandas (profile, run pandas code, charts)
-- ivinanil/eda-agent-mcp (EDA automatica via MCP)
-- boyzhang666/data-analysis-mcp (correlacao, ADF, causalidade, previsao)
-- AstyanM/mcp-data-science (102 ferramentas data science)
-- jkelleman/ai-assisted-insights-agent (perguntas -> SQL + metricas)
-- nothingbody/enterprise-data-analysis-skill (DuckDB + pandas + relatorio HTML/Word)
-- stanveer/Autonomous-Data-Analysis-Agent (analise autonoma)
-- business-science/ai-data-science-team (time de agentes + H2O + MLflow)
-- xiaomaozjj666/data-analysis-agent (LangGraph Plan-and-Execute + MCP data plane)
-- skills: python-testing-patterns, data-analysis, statistical-analysis
+## Stack
+FastAPI, Pandas, NumPy, SciPy, Statsmodels, Scikit-learn, Plotly, DuckDB, FastMCP, pytest
 
-## APIs e funcoes principais
-### API REST (FastAPI)
-- POST /datasets/upload - upload de CSV/Excel/Parquet
-- GET /datasets/{id}/profile - perfil do dataset
-- GET /datasets/{id}/columns - colunas e tipos
-- POST /datasets/{id}/clean - limpeza (missing, outliers, tipos)
-- POST /datasets/{id}/analyze - analise estatistica completa
-- POST /datasets/{id}/visualize - gerar grafico (bar, line, heatmap, scatter)
-- POST /datasets/{id}/query - consulta SQL (DuckDB)
-- POST /datasets/{id}/model - treinar modelo (regressao/classificacao/clustering)
-- GET /datasets/{id}/report - relatorio (HTML/Markdown/PDF)
-- POST /datasets/{id}/ask - pergunta em linguagem natural
-
-### MCP (ferramentas expostas)
-- read_metadata, interpret_column_data, run_pandas_code, generate_chart
-- run_full_eda_pipeline, get_quick_stats
-- correlation, stationarity_test, outlier_detection, causal_analysis
-- time_series_forecast
-
-### Funcoes de analise
-- EDA: shape, dtypes, nulls, cardinalidade, distribuicoes
-- Estatistica: media, mediana, desvio, skewness, kurtosis, correlacao
-- Testes: Shapiro-Wilk, ADF, KPSS, Granger, Mann-Whitney, t-test
-- Outliers: IQR, Z-score
-- Modelos: regressao linear/logistica, random forest, kmeans, PCA
-- Visualizacoes: histograma, boxplot, heatmap, scatter matrix, series temporais
-
-## Estrutura de pastas
+## Arquitetura
+```
 src/
-  api/        # rotas FastAPI
-  analysis/   # modulos de analise
-  models/     # modelos ML
-  viz/        # visualizacoes
-  mcp/        # servidor MCP
-  services/   # orquestracao
+  api/        # rotas FastAPI (datasets)
+  mcp/        # servidor MCP (FastMCP)
+  analysis/   # módulos de análise (extensível)
+  viz/        # visualizações (extensível)
 tests/
-docs/
-data/
-config/
-scripts/
+docs/         # frontend (GitHub Pages)
+data/         # datasets reais
+```
 
 ## Como iniciar
-1. Criar venv: python -m venv .venv
-2. Ativar: .venv\Scripts\activate
-3. Instalar: pip install -r requirements.txt
-4. Rodar API: uvicorn src.api.main:app --reload
-5. Rodar MCP: python -m src.mcp.server
-6. Rodar dashboard: streamlit run src/dashboard.py
-path: E:\Projetos\3 - Analise de Dados\README.md
-## Seguranca
-- Segredos via variaveis de ambiente (.env, nunca commitado).
-- CORS configuravel via CORS_ORIGINS.
-- API key opcional via header X-API-Key (API_KEY).
-- Validacao de entrada com Pydantic.
-- .gitignore exclui .env, venv, referencias e bancos locais.
+```powershell
+cd "E:\Projetos\3 - Analise de Dados"
+python iniciar.py
+```
+
+## Endpoints principais
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | /health | Status |
+| POST | /datasets/upload | Upload de arquivo |
+| GET | /datasets/ | Listar datasets |
+| GET | /datasets/{id}/profile | Perfil do dataset |
+| GET | /datasets/{id}/describe | Estatísticas descritivas |
+| GET | /datasets/{id}/correlation | Matriz de correlação |
+
+## Testes
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+Resultado: 3 testes passando.
+
+## Dados reais
+- `data/supermarket_sales.csv` (vendas de supermercado)
+
+## Agentes e MCPs recomendados
+mcp-pandas, eda-agent-mcp, data-analysis-mcp, mcp-data-science, enterprise-data-analysis-skill, ai-data-science-team
+
+## Segurança
+- Segredos via `.env`
+- CORS configurável
+- API key opcional via `X-API-Key`
+- Validação com Pydantic
 
 ## Links
-- Repositorio: https://github.com/MillerRN01/analise-dados
+- Repositório: https://github.com/MillerRN01/analise-dados
 - GitHub Pages: https://millerrn01.github.io/analise-dados/
+
+## Licença
+MIT
+path: E:\Projetos\3 - Analise de Dados\README.md
