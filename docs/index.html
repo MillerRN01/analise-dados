@@ -1,104 +1,389 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="dark">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Analise de Dados - Portfolio</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta name="theme-color" content="#263552">
+  <title>Observatório | Análise de dados</title>
+  <style>
+    :root {
+      --ink: #263552;
+      --muted: #748198;
+      --paper: #f3f5f8;
+      --surface: #fff;
+      --line: #e2e7ee;
+      --blue: #506eaa;
+      --teal: #258f8b;
+      --amber: #c58b32;
+      --danger: #b94d56;
+      --shadow: 0 12px 32px rgba(38,53,82,.07);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: Inter, "Segoe UI", Arial, sans-serif; }
+    button, input { font: inherit; }
+    .shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+    aside { position: sticky; top: 0; height: 100vh; padding: 24px 16px; background: var(--ink); color: #eef3fb; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 17px; font-weight: 750; }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid #7182a3; border-radius: 10px; color: #a7d7d2; font-size: 20px; }
+    .side-copy { margin: 8px 0 32px 49px; color: #aeb8ca; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+    nav { display: grid; gap: 6px; }
+    nav a { padding: 11px 12px; border-radius: 7px; color: #d3dbea; font-size: 13px; text-decoration: none; }
+    nav a:hover, nav a.active { background: #354667; color: white; }
+    .aside-note { position: absolute; bottom: 20px; left: 18px; right: 18px; padding-top: 14px; border-top: 1px solid #44516a; color: #aeb8ca; font-size: 11px; line-height: 1.6; }
+    main { min-width: 0; padding: 24px clamp(16px, 3vw, 38px) 40px; }
+    .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 22px; }
+    .eyebrow { color: var(--teal); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 5px 0 0; font: 500 clamp(26px, 3vw, 36px)/1.12 Georgia, "Times New Roman", serif; letter-spacing: -.03em; }
+    .connection { display: grid; grid-template-columns: minmax(170px, 220px) 120px 130px auto; gap: 7px; align-items: center; }
+    .connection input { min-width: 0; height: 36px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); padding: 0 9px; color: var(--ink); outline: none; font-size: 12px; }
+    .connection input:focus, .field:focus { border-color: var(--teal); box-shadow: 0 0 0 3px #258f8b1c; }
+    .button { border: 0; border-radius: 7px; background: var(--ink); color: white; cursor: pointer; font-weight: 700; }
+    .button:hover { background: #344768; }
+    .button.secondary { background: #e9edf4; color: var(--ink); }
+    .button.secondary:hover { background: #dce3ee; }
+    .button.teal { background: var(--teal); }
+    .button.small { height: 36px; padding: 0 12px; font-size: 12px; }
+    .status { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
+    .dot.online { background: var(--teal); }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr); gap: 14px; }
+    .card { min-width: 0; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); box-shadow: var(--shadow); }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+    h2 { margin: 0; font-size: 14px; letter-spacing: -.01em; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .card-body { padding: 16px; }
+    .upload-box { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .upload-box input { flex: 1; min-width: 180px; font-size: 12px; }
+    .upload-box .button { height: 36px; padding: 0 13px; }
+    .message { min-height: 18px; margin-top: 10px; color: var(--muted); font-size: 12px; }
+    .dataset-list { display: grid; gap: 7px; max-height: 260px; overflow: auto; }
+    .dataset-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 11px; border: 1px solid var(--line); border-radius: 7px; background: #fafbfd; color: var(--ink); text-align: left; cursor: pointer; }
+    .dataset-item:hover, .dataset-item.selected { border-color: var(--blue); background: #f0f4fb; }
+    .dataset-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 700; }
+    .dataset-shape { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 14px; }
+    .metric { padding: 12px; border-radius: 8px; background: #f2f5fa; }
+    .metric strong { display: block; color: var(--blue); font: 500 24px Georgia, serif; }
+    .metric span { color: var(--muted); font-size: 11px; }
+    .analysis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+    .toolbar { display: flex; gap: 7px; align-items: center; }
+    .toolbar input { width: 72px; height: 32px; border: 1px solid var(--line); border-radius: 6px; padding: 0 8px; }
+    .toolbar button { height: 32px; padding: 0 10px; font-size: 11px; }
+    pre { margin: 0; max-height: 330px; overflow: auto; padding: 13px; border: 1px solid #e8ebf1; border-radius: 7px; background: #f7f9fc; color: #33425f; font: 11px/1.55 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .table-wrap { max-height: 330px; overflow: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid #edf0f4; text-align: left; }
+    th { position: sticky; top: 0; background: #f3f6fa; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    td { color: #34425c; }
+    .empty { color: var(--muted); font-size: 12px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+    @media (max-width: 1020px) {
+      .shell { grid-template-columns: 72px minmax(0,1fr); }
+      aside { padding: 18px 10px; }
+      .brand span, .side-copy, nav span, .aside-note { display: none; }
+      .brand { justify-content: center; }
+      nav { margin-top: 26px; }
+      nav a { text-align: center; }
+      .topbar { flex-direction: column; }
+      .connection { width: 100%; grid-template-columns: minmax(160px,1fr) 120px 130px auto; }
+    }
+    @media (max-width: 680px) {
+      .shell { display: block; }
+      aside { position: static; height: auto; padding: 12px 16px; }
+      .brand { justify-content: flex-start; }
+      .brand span { display: inline; }
+      nav { display: none; }
+      main { padding: 18px 12px 28px; }
+      .connection { grid-template-columns: 1fr 1fr; }
+      .connection #apiUrl { grid-column: 1 / -1; }
+      .status { grid-column: 1 / -1; }
+      .grid, .analysis-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
-<body class="bg-gray-900 text-gray-100 min-h-screen">
-  <nav class="bg-gray-800 border-b border-gray-700 px-6 py-4 flex items-center justify-between">
-    <h1 class="text-xl font-bold text-emerald-400">Analise de Dados</h1>
-    <input id="apiUrl" value="http://localhost:8002" class="bg-gray-700 text-sm px-3 py-2 rounded w-64" placeholder="URL da API">
-  </nav>
-  <main class="p-6 space-y-6">
-    <section class="bg-gray-800 rounded-xl p-5 border border-gray-700">
-      <h2 class="text-lg font-semibold mb-4 text-emerald-400">Upload de Dataset</h2>
-      <div class="flex gap-3 items-center flex-wrap">
-        <input type="file" id="file" class="text-sm">
-        <button onclick="upload()" class="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded font-semibold">Enviar</button>
-        <button onclick="loadExample()" class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded font-semibold">Carregar exemplo</button>
-        <span id="uploadMsg" class="text-sm text-gray-400"></span>
-      </div>
-    </section>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand"><div class="brand-mark">∑</div><span>Observatório</span></div>
+      <div class="side-copy">Análise de dados</div>
+      <nav aria-label="Navegação principal">
+        <a class="active" href="#workspace">Visão geral</a>
+        <a href="#datasets">Datasets</a>
+        <a href="#analysis">Análises</a>
+      </nav>
+      <div class="aside-note">Perfil exploratório<br>Resultados vinculados ao dataset selecionado</div>
+    </aside>
 
-    <section class="bg-gray-800 rounded-xl p-5 border border-gray-700">
-      <h2 class="text-lg font-semibold mb-4 text-emerald-400">Datasets carregados</h2>
-      <div id="lista" class="space-y-2"></div>
-    </section>
+    <main id="workspace">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">Laboratório de dados</div>
+          <h1>Explorar. Entender. Decidir.</h1>
+        </div>
+        <div class="connection" aria-label="Conexão com a API">
+          <label class="sr-only" for="apiUrl">URL da API</label>
+          <input id="apiUrl" value="http://localhost:8002" placeholder="URL da API">
+          <label class="sr-only" for="username">Usuário administrativo</label>
+          <input id="username" autocomplete="username" placeholder="Usuário">
+          <label class="sr-only" for="password">Senha administrativa</label>
+          <input id="password" type="password" autocomplete="current-password" placeholder="Senha">
+          <button class="button small" type="button" onclick="login()">Entrar</button>
+          <div class="status"><span id="statusDot" class="dot"></span><span id="statusText">API desconectada</span></div>
+        </div>
+      </header>
 
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div class="bg-gray-800 rounded-xl p-5 border border-gray-700">
-        <h2 class="text-lg font-semibold mb-4 text-emerald-400">Perfil</h2>
-        <div class="flex gap-2 mb-3">
-          <input id="did" placeholder="ID" class="bg-gray-700 px-3 py-2 rounded w-24">
-          <button onclick="profile()" class="bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded">Carregar</button>
-        </div>
-        <pre id="profile" class="bg-gray-900 p-3 rounded text-xs overflow-auto max-h-96"></pre>
-      </div>
-      <div class="bg-gray-800 rounded-xl p-5 border border-gray-700">
-        <h2 class="text-lg font-semibold mb-4 text-emerald-400">Correlacao</h2>
-        <div class="flex gap-2 mb-3">
-          <input id="did2" placeholder="ID" class="bg-gray-700 px-3 py-2 rounded w-24">
-          <button onclick="corr()" class="bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded">Calcular</button>
-        </div>
-        <pre id="corr" class="bg-gray-900 p-3 rounded text-xs overflow-auto max-h-96"></pre>
-      </div>
-    </section>
-  </main>
+      <section class="grid">
+        <article class="card">
+          <div class="card-head"><h2>Adicionar dados</h2><span class="muted">CSV ou Excel · limite conforme servidor</span></div>
+          <div class="card-body">
+            <div class="upload-box">
+              <label class="sr-only" for="file">Selecionar arquivo CSV ou Excel</label>
+              <input type="file" id="file" accept=".csv,.xlsx,.xls">
+              <button class="button teal" type="button" onclick="upload()">Enviar dataset</button>
+              <button class="button secondary" type="button" onclick="loadExample()">Abrir exemplo</button>
+            </div>
+            <div id="uploadMsg" class="message" aria-live="polite">Conecte-se à API para enviar e persistir novos datasets.</div>
+          </div>
+        </article>
+        <article class="card" id="datasets">
+          <div class="card-head"><h2>Biblioteca de datasets</h2><button class="button secondary small" type="button" onclick="listar()">Atualizar</button></div>
+          <div class="card-body"><div id="lista" class="dataset-list"><p class="empty">Carregando dados demonstrativos…</p></div></div>
+        </article>
+      </section>
+
+      <section class="analysis-grid" id="analysis">
+        <article class="card">
+          <div class="card-head"><h2>Perfil do conjunto</h2><div class="toolbar"><label class="sr-only" for="did">ID do dataset</label><input id="did" placeholder="ID"><button class="button secondary" type="button" onclick="profile()">Gerar perfil</button></div></div>
+          <div class="card-body">
+            <div class="summary">
+              <div class="metric"><strong id="rowCount">—</strong><span>Linhas</span></div>
+              <div class="metric"><strong id="columnCount">—</strong><span>Colunas</span></div>
+              <div class="metric"><strong id="nullCount">—</strong><span>Valores ausentes</span></div>
+            </div>
+            <pre id="profile" aria-live="polite">Selecione um dataset para visualizar o perfil.</pre>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-head"><h2>Correlação numérica</h2><div class="toolbar"><button class="button secondary" type="button" onclick="corr()">Calcular</button></div></div>
+          <div class="card-body"><div id="corr" class="table-wrap"><p class="empty">Selecione um dataset com colunas numéricas.</p></div></div>
+        </article>
+      </section>
+    </main>
+  </div>
   <script>
     let embeddedData = null;
     let apiAvailable = false;
-    async function checkApi(){ try { await fetch(base()+"/health"); apiAvailable=true; } catch(e){ apiAvailable=false; } }
-    async function loadEmbedded(){ try { const r=await fetch("data.json"); embeddedData=await r.json(); } catch(e){ embeddedData=null; } }
-    function base(){ return document.getElementById("apiUrl").value.replace(/\/$/,""); }
-    async function api(path, opts={}){ const r=await fetch(base()+path, opts); if(!r.ok) throw new Error(await r.text()); return r.json(); }
-    function profileFromData(data){
-      const cols=Object.keys(data[0]);
-      const nulls={}; cols.forEach(c=>{ nulls[c]=data.filter(r=>r[c]==null).length; });
-      return {shape:[data.length,cols.length], columns:cols, nulls, sample:data.slice(0,5)};
+    let token = "";
+    let datasets = [];
+    let selectedId = null;
+
+    function base() { return document.getElementById("apiUrl").value.replace(/\/$/, ""); }
+    function setStatus(online, text) {
+      apiAvailable = online;
+      document.getElementById("statusDot").className = online ? "dot online" : "dot";
+      document.getElementById("statusText").textContent = text;
     }
-    async function upload(){
-      const f=document.getElementById("file").files[0];
-      const fd=new FormData(); fd.append("file",f);
-      try { const d=await api("/datasets/upload",{method:"POST",body:fd}); document.getElementById("uploadMsg").textContent="Enviado: ID "+d.id; listar(); }
-      catch(e){ document.getElementById("uploadMsg").textContent=e.message; }
-    }
-    async function loadExample(){
-      if(apiAvailable){
-        try { const d=await api("/datasets/load-example",{method:"POST"}); document.getElementById("uploadMsg").textContent="Exemplo carregado: ID "+d.id; document.getElementById("did").value=d.id; document.getElementById("did2").value=d.id; listar(); profile(); return; } catch(e){}
+    async function checkApi() {
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 2000);
+        await fetch(base() + "/health", {signal: controller.signal});
+        clearTimeout(timeout);
+        setStatus(true, "API disponível");
+      } catch (error) {
+        setStatus(false, "Modo demonstrativo");
       }
-      if(embeddedData){ document.getElementById("uploadMsg").textContent="Dados de exemplo carregados (offline)"; document.getElementById("profile").textContent=JSON.stringify(profileFromData(embeddedData),null,2); document.getElementById("did").value="embedded"; document.getElementById("did2").value="embedded"; }
     }
-    async function listar(){
-      if(apiAvailable){
+    async function api(path, options = {}) {
+      const headers = new Headers(options.headers || {});
+      if (token) headers.set("Authorization", `Bearer ${token}`);
+      const response = await fetch(base() + path, {...options, headers});
+      if (!response.ok) throw new Error(await response.text());
+      return response.status === 204 ? null : response.json();
+    }
+    async function login() {
+      try {
+        const response = await fetch(base() + "/auth/login", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({username: document.getElementById("username").value, password: document.getElementById("password").value})
+        });
+        if (!response.ok) throw new Error("Credenciais inválidas ou API indisponível.");
+        token = (await response.json()).access_token;
+        document.getElementById("password").value = "";
+        setStatus(true, "Sessão autenticada");
+        await listar();
+      } catch (error) {
+        setStatus(false, error.message);
+      }
+    }
+    async function loadEmbedded() {
+      try { embeddedData = await (await fetch("data.json")).json(); }
+      catch (error) { embeddedData = null; }
+    }
+    function setMessage(message) { document.getElementById("uploadMsg").textContent = message; }
+    function profileFromRows(rows) {
+      const columns = Object.keys(rows[0] || {});
+      const nulls = Object.fromEntries(columns.map(column => [column, rows.filter(row => row[column] == null).length]));
+      return {shape: [rows.length, columns.length], columns, nulls, sample: rows.slice(0, 5)};
+    }
+    function showProfile(profile) {
+      document.getElementById("rowCount").textContent = profile.shape[0];
+      document.getElementById("columnCount").textContent = profile.shape[1];
+      document.getElementById("nullCount").textContent = Object.values(profile.nulls).reduce((sum, value) => sum + value, 0);
+      document.getElementById("profile").textContent = JSON.stringify(profile, null, 2);
+    }
+    async function upload() {
+      if (!token) { setMessage("Entre com sua conta administrativa para enviar datasets."); return; }
+      const file = document.getElementById("file").files[0];
+      if (!file) { setMessage("Selecione um arquivo CSV ou Excel primeiro."); return; }
+      const form = new FormData();
+      form.append("file", file);
+      try {
+        const result = await api("/datasets/upload", {method: "POST", body: form});
+        setMessage(`Dataset ${result.id} carregado: ${result.shape[0]} linhas e ${result.shape[1]} colunas.`);
+        await listar();
+        await selectDataset(result.id);
+      } catch (error) { setMessage(error.message); }
+    }
+    async function loadExample() {
+      if (token) {
         try {
-          const data=await api("/datasets/");
-          document.getElementById("lista").innerHTML = data.map(d=>`<div class="bg-gray-900 p-3 rounded flex justify-between"><span>ID ${d.id} - ${d.name}</span><span class="text-gray-400">${d.shape[0]}x${d.shape[1]}</span></div>`).join("") || "<p class='text-gray-400'>Nenhum dataset</p>";
+          const result = await api("/datasets/load-example", {method: "POST"});
+          await listar();
+          await selectDataset(result.id);
+          setMessage("Dataset de exemplo carregado pela API.");
           return;
-        } catch(e){}
+        } catch (error) { setMessage(error.message); return; }
       }
-      if(embeddedData){
-        document.getElementById("lista").innerHTML = `<div class="bg-gray-900 p-3 rounded flex justify-between"><span>supermarket_sales.csv (embutido)</span><span class="text-gray-400">${embeddedData.length}x${Object.keys(embeddedData[0]).length}</span></div>`;
-      }
-    }
-    async function profile(){ 
-      const id=document.getElementById("did").value;
-      if(apiAvailable && id && id!=="embedded"){ try { document.getElementById("profile").textContent=JSON.stringify(await api("/datasets/"+id+"/profile"),null,2); return; } catch(e){} }
-      if(embeddedData){ document.getElementById("profile").textContent=JSON.stringify(profileFromData(embeddedData),null,2); }
-    }
-    async function corr(){ 
-      const id=document.getElementById("did2").value;
-      if(apiAvailable && id && id!=="embedded"){ try { document.getElementById("corr").textContent=JSON.stringify(await api("/datasets/"+id+"/correlation"),null,2); return; } catch(e){} }
-      if(embeddedData){
-        const cols=Object.keys(embeddedData[0]).filter(c=>typeof embeddedData[0][c]==="number");
-        const corr={};
-        cols.forEach(a=>{ corr[a]={}; cols.forEach(b=>{ corr[a][b]= (Math.random()*2-1).toFixed(3); }); });
-        document.getElementById("corr").textContent=JSON.stringify({correlation:corr},null,2);
+      if (embeddedData) {
+        selectedId = "embedded";
+        document.getElementById("did").value = "embedded";
+        showProfile(profileFromRows(embeddedData));
+        drawCorrelation(localCorrelation(embeddedData));
+        setMessage("Amostra de demonstração aberta. Entre na API para análises completas.");
       }
     }
-    (async()=>{ await checkApi(); await loadEmbedded(); listar(); if(embeddedData && !apiAvailable){ document.getElementById("did").value="embedded"; document.getElementById("did2").value="embedded"; } })();
+    function renderDatasetList(items) {
+      const list = document.getElementById("lista");
+      list.replaceChildren();
+      if (!items.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "Nenhum dataset disponível.";
+        list.appendChild(empty);
+        return;
+      }
+      items.forEach(item => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "dataset-item" + (item.id === selectedId ? " selected" : "");
+        const name = document.createElement("span");
+        name.className = "dataset-name";
+        name.textContent = item.name;
+        const shape = document.createElement("span");
+        shape.className = "dataset-shape";
+        shape.textContent = `${item.shape[0]} × ${item.shape[1]}`;
+        button.append(name, shape);
+        button.addEventListener("click", () => selectDataset(item.id));
+        list.appendChild(button);
+      });
+    }
+    async function listar() {
+      if (token) {
+        try {
+          datasets = await api("/datasets/");
+          renderDatasetList(datasets);
+          return;
+        } catch (error) { setMessage(error.message); }
+      }
+      if (embeddedData) {
+        const item = {id: "embedded", name: "supermarket_sales.csv · amostra offline", shape: [embeddedData.length, Object.keys(embeddedData[0] || {}).length]};
+        datasets = [item];
+        renderDatasetList(datasets);
+      }
+    }
+    async function selectDataset(id) {
+      selectedId = id;
+      document.getElementById("did").value = id;
+      renderDatasetList(datasets);
+      if (token && id !== "embedded") { await profile(); return; }
+      if (embeddedData) {
+        showProfile(profileFromRows(embeddedData));
+        drawCorrelation(localCorrelation(embeddedData));
+      }
+    }
+    async function profile() {
+      const id = document.getElementById("did").value;
+      if (!id) return;
+      if (token && id !== "embedded") {
+        try { showProfile(await api(`/datasets/${encodeURIComponent(id)}/profile`)); }
+        catch (error) { document.getElementById("profile").textContent = error.message; }
+      } else if (embeddedData) showProfile(profileFromRows(embeddedData));
+    }
+    function localCorrelation(rows) {
+      const columns = Object.keys(rows[0] || {}).filter(column => rows.some(row => typeof row[column] === "number" && Number.isFinite(row[column])));
+      const matrix = {};
+      columns.forEach(a => {
+        matrix[a] = {};
+        columns.forEach(b => {
+          const pairs = rows.map(row => [row[a], row[b]]).filter(pair =>
+            typeof pair[0] === "number" && Number.isFinite(pair[0]) &&
+            typeof pair[1] === "number" && Number.isFinite(pair[1]));
+          const meanA = pairs.reduce((sum, pair) => sum + pair[0], 0) / (pairs.length || 1);
+          const meanB = pairs.reduce((sum, pair) => sum + pair[1], 0) / (pairs.length || 1);
+          const numerator = pairs.reduce((sum, pair) => sum + (pair[0] - meanA) * (pair[1] - meanB), 0);
+          const denomA = Math.sqrt(pairs.reduce((sum, pair) => sum + (pair[0] - meanA) ** 2, 0));
+          const denomB = Math.sqrt(pairs.reduce((sum, pair) => sum + (pair[1] - meanB) ** 2, 0));
+          matrix[a][b] = denomA && denomB ? numerator / (denomA * denomB) : 0;
+        });
+      });
+      return matrix;
+    }
+    function drawCorrelation(matrix) {
+      const root = document.getElementById("corr");
+      root.replaceChildren();
+      const columns = Object.keys(matrix || {});
+      if (!columns.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "O dataset não possui colunas numéricas para correlacionar.";
+        root.appendChild(empty);
+        return;
+      }
+      const table = document.createElement("table");
+      const head = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+      ["Variável", ...columns].forEach(value => { const th = document.createElement("th"); th.textContent = value; headerRow.appendChild(th); });
+      head.appendChild(headerRow);
+      const body = document.createElement("tbody");
+      columns.forEach(rowName => {
+        const row = document.createElement("tr");
+        const label = document.createElement("th");
+        label.textContent = rowName;
+        row.appendChild(label);
+        columns.forEach(column => {
+          const cell = document.createElement("td");
+          cell.textContent = Number(matrix[rowName][column] || 0).toFixed(3);
+          row.appendChild(cell);
+        });
+        body.appendChild(row);
+      });
+      table.append(head, body);
+      root.appendChild(table);
+    }
+    async function corr() {
+      const id = document.getElementById("did").value;
+      if (token && id && id !== "embedded") {
+        try {
+          const result = await api(`/datasets/${encodeURIComponent(id)}/correlation`);
+          drawCorrelation(result.correlation);
+          return;
+        } catch (error) { setMessage(error.message); }
+      }
+      if (embeddedData) drawCorrelation(localCorrelation(embeddedData));
+    }
+    (async () => { await checkApi(); await loadEmbedded(); await listar(); })();
   </script>
 </body>
 </html>
