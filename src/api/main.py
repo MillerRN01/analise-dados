@@ -47,6 +47,11 @@ app.include_router(auth_router)
 app.include_router(datasets_router)
 
 
+@app.on_event("startup")
+def on_startup():
+    load_example_dataset()
+
+
 @app.get("/health")
 def health():
     return {"status": "ok", "app": settings.app_name}

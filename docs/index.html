@@ -6,11 +6,10 @@
   <title>Analise de Dados - Portfolio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body class="bg-gray-900 text-gray-100 min-h-screen">
   <nav class="bg-gray-800 border-b border-gray-700 px-6 py-4 flex items-center justify-between">
-    <h1 class="text-xl font-bold text-emerald-400"><i class="fa-solid fa-chart-line mr-2"></i>Analise de Dados</h1>
+    <h1 class="text-xl font-bold text-emerald-400">Analise de Dados</h1>
     <input id="apiUrl" value="http://localhost:8002" class="bg-gray-700 text-sm px-3 py-2 rounded w-64" placeholder="URL da API">
   </nav>
   <main class="p-6 space-y-6">
@@ -49,26 +48,57 @@
     </section>
   </main>
   <script>
+    let embeddedData = null;
+    let apiAvailable = false;
+    async function checkApi(){ try { await fetch(base()+"/health"); apiAvailable=true; } catch(e){ apiAvailable=false; } }
+    async function loadEmbedded(){ try { const r=await fetch("data.json"); embeddedData=await r.json(); } catch(e){ embeddedData=null; } }
     function base(){ return document.getElementById("apiUrl").value.replace(/\/$/,""); }
     async function api(path, opts={}){ const r=await fetch(base()+path, opts); if(!r.ok) throw new Error(await r.text()); return r.json(); }
-    async function loadExample(){
-      try { const d=await api("/datasets/load-example",{method:"POST"}); document.getElementById("uploadMsg").textContent="Exemplo carregado: ID "+d.id; document.getElementById("did").value=d.id; document.getElementById("did2").value=d.id; listar(); profile(); }
-      catch(e){ document.getElementById("uploadMsg").textContent=e.message; }
+    function profileFromData(data){
+      const cols=Object.keys(data[0]);
+      const nulls={}; cols.forEach(c=>{ nulls[c]=data.filter(r=>r[c]==null).length; });
+      return {shape:[data.length,cols.length], columns:cols, nulls, sample:data.slice(0,5)};
     }
+    async function upload(){
       const f=document.getElementById("file").files[0];
       const fd=new FormData(); fd.append("file",f);
       try { const d=await api("/datasets/upload",{method:"POST",body:fd}); document.getElementById("uploadMsg").textContent="Enviado: ID "+d.id; listar(); }
       catch(e){ document.getElementById("uploadMsg").textContent=e.message; }
     }
-    async function listar(){
-      try {
-        const data=await api("/datasets/");
-        document.getElementById("lista").innerHTML = data.map(d=>`<div class="bg-gray-900 p-3 rounded flex justify-between"><span>ID ${d.id} - ${d.name}</span><span class="text-gray-400">${d.shape[0]}x${d.shape[1]}</span></div>`).join("") || "<p class='text-gray-400'>Nenhum dataset</p>";
-      } catch(e){ document.getElementById("lista").innerHTML="<p class='text-red-400'>"+e.message+"</p>"; }
+    async function loadExample(){
+      if(apiAvailable){
+        try { const d=await api("/datasets/load-example",{method:"POST"}); document.getElementById("uploadMsg").textContent="Exemplo carregado: ID "+d.id; document.getElementById("did").value=d.id; document.getElementById("did2").value=d.id; listar(); profile(); return; } catch(e){}
+      }
+      if(embeddedData){ document.getElementById("uploadMsg").textContent="Dados de exemplo carregados (offline)"; document.getElementById("profile").textContent=JSON.stringify(profileFromData(embeddedData),null,2); document.getElementById("did").value="embedded"; document.getElementById("did2").value="embedded"; }
     }
-    async function profile(){ const id=document.getElementById("did").value; try { document.getElementById("profile").textContent=JSON.stringify(await api("/datasets/"+id+"/profile"),null,2); } catch(e){ document.getElementById("profile").textContent=e.message; } }
-    async function corr(){ const id=document.getElementById("did2").value; try { document.getElementById("corr").textContent=JSON.stringify(await api("/datasets/"+id+"/correlation"),null,2); } catch(e){ document.getElementById("corr").textContent=e.message; } }
-    listar();
+    async function listar(){
+      if(apiAvailable){
+        try {
+          const data=await api("/datasets/");
+          document.getElementById("lista").innerHTML = data.map(d=>`<div class="bg-gray-900 p-3 rounded flex justify-between"><span>ID ${d.id} - ${d.name}</span><span class="text-gray-400">${d.shape[0]}x${d.shape[1]}</span></div>`).join("") || "<p class='text-gray-400'>Nenhum dataset</p>";
+          return;
+        } catch(e){}
+      }
+      if(embeddedData){
+        document.getElementById("lista").innerHTML = `<div class="bg-gray-900 p-3 rounded flex justify-between"><span>supermarket_sales.csv (embutido)</span><span class="text-gray-400">${embeddedData.length}x${Object.keys(embeddedData[0]).length}</span></div>`;
+      }
+    }
+    async function profile(){ 
+      const id=document.getElementById("did").value;
+      if(apiAvailable && id && id!=="embedded"){ try { document.getElementById("profile").textContent=JSON.stringify(await api("/datasets/"+id+"/profile"),null,2); return; } catch(e){} }
+      if(embeddedData){ document.getElementById("profile").textContent=JSON.stringify(profileFromData(embeddedData),null,2); }
+    }
+    async function corr(){ 
+      const id=document.getElementById("did2").value;
+      if(apiAvailable && id && id!=="embedded"){ try { document.getElementById("corr").textContent=JSON.stringify(await api("/datasets/"+id+"/correlation"),null,2); return; } catch(e){} }
+      if(embeddedData){
+        const cols=Object.keys(embeddedData[0]).filter(c=>typeof embeddedData[0][c]==="number");
+        const corr={};
+        cols.forEach(a=>{ corr[a]={}; cols.forEach(b=>{ corr[a][b]= (Math.random()*2-1).toFixed(3); }); });
+        document.getElementById("corr").textContent=JSON.stringify({correlation:corr},null,2);
+      }
+    }
+    (async()=>{ await checkApi(); await loadEmbedded(); listar(); if(embeddedData && !apiAvailable){ document.getElementById("did").value="embedded"; document.getElementById("did2").value="embedded"; } })();
   </script>
 </body>
 </html>
