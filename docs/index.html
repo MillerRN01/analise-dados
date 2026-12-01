@@ -6,6 +6,7 @@
   <title>Analise de Dados - Portfolio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body class="bg-gray-900 text-gray-100 min-h-screen">
   <nav class="bg-gray-800 border-b border-gray-700 px-6 py-4 flex items-center justify-between">
@@ -18,6 +19,7 @@
       <div class="flex gap-3 items-center flex-wrap">
         <input type="file" id="file" class="text-sm">
         <button onclick="upload()" class="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded font-semibold">Enviar</button>
+        <button onclick="loadExample()" class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded font-semibold">Carregar exemplo</button>
         <span id="uploadMsg" class="text-sm text-gray-400"></span>
       </div>
     </section>
@@ -49,7 +51,10 @@
   <script>
     function base(){ return document.getElementById("apiUrl").value.replace(/\/$/,""); }
     async function api(path, opts={}){ const r=await fetch(base()+path, opts); if(!r.ok) throw new Error(await r.text()); return r.json(); }
-    async function upload(){
+    async function loadExample(){
+      try { const d=await api("/datasets/load-example",{method:"POST"}); document.getElementById("uploadMsg").textContent="Exemplo carregado: ID "+d.id; document.getElementById("did").value=d.id; document.getElementById("did2").value=d.id; listar(); profile(); }
+      catch(e){ document.getElementById("uploadMsg").textContent=e.message; }
+    }
       const f=document.getElementById("file").files[0];
       const fd=new FormData(); fd.append("file",f);
       try { const d=await api("/datasets/upload",{method:"POST",body:fd}); document.getElementById("uploadMsg").textContent="Enviado: ID "+d.id; listar(); }

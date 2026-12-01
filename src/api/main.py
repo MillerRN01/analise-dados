@@ -1,8 +1,12 @@
+import csv
+from pathlib import Path
+
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
 
 from config.settings import get_settings
-from src.api.datasets import router as datasets_router
+from src.api.datasets import router as datasets_router, load_example_dataset
 
 settings = get_settings()
 
@@ -34,6 +38,6 @@ def health():
     return {"status": "ok", "app": settings.app_name}
 
 
-@app.get("/")
+@app.get("/", response_class=HTMLResponse)
 def root():
-    return {"message": "Analise de Dados API - use /docs"}
+    return "<html><body style='font-family:sans-serif;padding:2rem'><h1>API online</h1><p>Documentacao em <a href='/docs'>/docs</a></p></body></html>"

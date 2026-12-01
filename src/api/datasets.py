@@ -1,8 +1,20 @@
+from pathlib import Path
+
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from pydantic import BaseModel
 from typing import List, Dict, Any
 import io
 import pandas as pd
+
+def load_example_dataset():
+    csv_path = Path(__file__).resolve().parents[2] / "data" / "supermarket_sales.csv"
+    if not csv_path.exists():
+        return None
+    df = pd.read_csv(csv_path)
+    did = _counter["n"]
+    _counter["n"] += 1
+    _datasets[did] = {"name": "supermarket_sales.csv", "df": df}
+    return did
 
 router = APIRouter(prefix="/datasets", tags=["datasets"])
 
@@ -73,6 +85,11 @@ def correlation(did: int):
     return {"correlation": num.corr().fillna(0).to_dict()}
 
 
-@router.get("/")
+@router.post("/load-example")
+def load_example():
+    did = load_example_dataset()
+    if did is None:
+        raise HTTPException(404, "Dataset de exemplo nao encontrado")
+    return {"id": did, "name": "supermarket_sales.csv"}
 def listar():
     return [{"id": k, "name": v["name"], "shape": list(v["df"].shape)} for k, v in _datasets.items()]

@@ -72,3 +72,9 @@ mcp-pandas, eda-agent-mcp, data-analysis-mcp, mcp-data-science, enterprise-data-
 ## Licença
 MIT
 path: E:\Projetos\3 - Analise de Dados\README.md
+## Deploy (Docker)
+`ash
+docker build -t app .
+docker run -p 8000:8000 app
+`
+Para GitHub Pages, o frontend esta em docs/ e consome a API via URL configuravel no topo da pagina.
