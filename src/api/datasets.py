@@ -85,6 +85,14 @@ def correlation(did: int):
     return {"correlation": num.corr().fillna(0).to_dict()}
 
 
+@router.get("/{did}/nulls")
+def nulls(did: int):
+    if did not in _datasets:
+        raise HTTPException(404, "Dataset nao encontrado")
+    df = _datasets[did]["df"]
+    return {"nulls": {c: int(df[c].isna().sum()) for c in df.columns}}
+
+
 @router.post("/load-example")
 def load_example():
     did = load_example_dataset()
