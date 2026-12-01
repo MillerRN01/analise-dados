@@ -1,4 +1,4 @@
-import csv
+﻿import csv
 import os
 from pathlib import Path
 
@@ -11,6 +11,10 @@ from src.api.datasets import router as datasets_router, load_example_dataset
 from src.api.auth import router as auth_router
 
 settings = get_settings()
+
+import logging
+logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(name)s: %(message)s')
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title=settings.app_name, debug=settings.debug)
 
@@ -60,3 +64,4 @@ def health():
 @app.get("/", response_class=HTMLResponse)
 def root():
     return "<html><body style='font-family:sans-serif;padding:2rem'><h1>API online</h1><p>Documentacao em <a href='/docs'>/docs</a></p></body></html>"
+
